@@ -1,5 +1,8 @@
 packages:
     - '.'
 
+minimumReleaseAgeExclude:
+    - lucide-react@1.93.0
+
 publicHoistPattern:
     - '@inertiajs/core'
