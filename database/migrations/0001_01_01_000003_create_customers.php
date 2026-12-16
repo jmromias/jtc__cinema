@@ -20,7 +20,13 @@ return new class extends Migration
         Schema::create('reservations', function (Blueprint $table) {
             $table->id();
             $table->foreignId('customer_id');
-            $table->foreignId('screening_seat_id')->constrained('screening_seats');
+
+            // References the screening/sit pair to which the reservation is made
+            $table->foreignId('screening_id');
+            $table->foreignId('seat_id');
+            $table->foreign(['screening_id', 'seat_id'])
+                ->references(['screening_id', 'seat_id'])
+                ->on('screening_seat');
         });
         
         Schema::create('tickets', function (Blueprint $table) {

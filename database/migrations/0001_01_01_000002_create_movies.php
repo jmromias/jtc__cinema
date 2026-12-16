@@ -18,7 +18,7 @@ return new class extends Migration
             $table->json('actors');
             $table->json('genres');
             $table->decimal('score');
-            $table->enum('rating', ['PG-13', 'R-18']);
+            $table->enum('rating', ['PG-13', 'R-18', 'G']);
             $table->date('start_date');
             $table->date('end_date');
             $table->enum('status', ['upcoming', 'showing', 'ended']);
@@ -40,17 +40,26 @@ return new class extends Migration
             $table->time('end_time');
         });
 
-        Schema::create('screening_seats', function (Blueprint $table) {
-            $table->id();
+        Schema::create('screening_seat', function (Blueprint $table) {
             $table->foreignId('screening_id');
             $table->foreignId('seat_id');
+
+            // Creates a composite key to avoid duplicate screening/seat pairs
+            $table->primary(['screening_id', 'seat_id']);
         });
 
         Schema::create('prices', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('screening_seat_id')->constrained('screening_seats');
+
+            // References the screening/seat pair which this price belongs to
+            $table->foreignId('screening_id');
+            $table->foreignId('seat_id');
+            $table->foreign(['screening_id', 'seat_id'])
+                ->references(['screening_id', 'seat_id'])
+                ->on('screening_seat');
+            
             $table->decimal('current_price');
-            $table->decimal('past_price');
+            $table->decimal('past_price')->nullable();
             
             // Employee who assigned the price
             $table->unsignedInteger('encoded_by');
@@ -65,6 +74,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('movies');
         Schema::dropIfExists('screenings');
-        Schema::dropIfExists('screening_seats');
+        Schema::dropIfExists('screening_seat');
+        Schema::dropIfExists('prices');
     }
 };

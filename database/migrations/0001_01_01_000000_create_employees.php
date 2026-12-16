@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('last_name');
             $table->string('first_name');
             $table->string('middle_name');
-            $table->string('suffix');
+            $table->string('suffix')->nullable();
             $table->string('email')->unique();
             $table->string('password');
         });

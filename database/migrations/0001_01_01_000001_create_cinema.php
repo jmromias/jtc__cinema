@@ -17,7 +17,6 @@ return new class extends Migration
             $table->integer('size'); // Total number of seats per cinema
             $table->integer('capacity'); // Remaining sits after (size - no. of reservations)
             $table->enum('status', ['active', 'inactive']);
-            $table->timestamps();
         });
 
         Schema::create('seats', function (Blueprint $table) {
@@ -25,7 +24,6 @@ return new class extends Migration
             $table->foreignId('cinema_id');
             $table->char('row_letter', 1);
             $table->tinyInteger('column_number');
-            $table->timestamps();
         });
     }
 
