@@ -13,23 +13,32 @@ return new class extends Migration
     {
         Schema::create('customers', function (Blueprint $table) {
             $table->id();
-            $table->string('email')->unique()->nullable(); // Optional field which allows customers to send the generated e-ticket to their respective emails
-            $table->timestamps();
+            $table->string('name');
+            $table->string('email')->unique()->nullable(); // Required on the website, nullable on the walk-in interface
         });
 
         Schema::create('reservations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('customer_id')->constrained('customers');
-            $table->foreignId('cinema_id')->constrained('cinemas');
-            $table->foreignId('screening_id')->constrained('screening_times');
-            $table->foreignId('movie_id')->constrained('movies');
+            $table->foreignId('customer_id');
+            $table->foreignId('screening_seat_id')->constrained('screening_seats');
         });
         
         Schema::create('tickets', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('reservation_id')->constrained('reservations');
-            $table->foreignId('seat_id')->constrained('seats');
+            $table->foreignId('reservation_id');
             $table->timestamps();
+        });
+
+        Schema::create('payments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('reservation_id');
+            $table->decimal('amount');
+            $table->enum('mode', ['online', 'in-person']);
+            $table->timestamp('paid_at');
+
+            // Employee who entered the reservation via the walk-in interface
+            $table->unsignedInteger('encoded_by')->nullable();
+            $table->foreign('encoded_by')->references('number')->on('employees');
         });
 
         Schema::create('sessions', function (Blueprint $table) {
@@ -47,7 +56,11 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
+        Schema::dropIfExists('employees');
+        Schema::dropIfExists('customers');
+        Schema::dropIfExists('reservations');
+        Schema::dropIfExists('tickets');
+        Schema::dropIfExists('payments');
         Schema::dropIfExists('sessions');
     }
 };
