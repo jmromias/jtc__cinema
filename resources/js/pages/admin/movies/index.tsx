@@ -30,12 +30,12 @@ export default function Index({ movies, errors }: Props) {
         <>
             <Head title="Movie Management" />
 
-            <div className="space-y-4 p-6">
+            <div className="space-y-4 p-6 mx-auto">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold">Movie Management</h1>
+                    <h1 className="text-2xl mx-auto font-bold">Movie Management</h1>
 
                     <Link href="/admin/movies/create">
-                        + Create Movie
+                        + Create Moviesss
                     </Link>
                 </div>
 

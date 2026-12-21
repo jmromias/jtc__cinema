@@ -30,47 +30,48 @@ class MovieController extends Controller
      */
     public function create()
     {
-        //
-        return Inertia::render('admin/movie/create');
+        return Inertia::render('admin/movies/create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
-public function store(StoreMovieRequest $request)
-{
-    $data = $request->validated();
+    public function store(StoreMovieRequest $request)
+    {
+        $data = $request->validated();
 
-    $baseSlug = Str::slug($data['title']) ?: 'movie';
-    $slug = $baseSlug;
-    $counter = 1;
+        $baseSlug = Str::slug($data['title']) ?: 'movie';
+        $slug = $baseSlug;
+        $counter = 1;
 
-    while (Movie::where('slug', $slug)->exists()) {
-        $slug = $baseSlug . '-' . $counter++;
+        while (Movie::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $counter++;
+        }
+
+        $data['slug'] = $slug;
+
+        // $data['encoded_by'] = $request->user()->employee?->number;
+        $data['encoded_by'] = \Illuminate\Support\Facades\DB::table('employees')
+            ->value('number');
+
+        abort_if($data['encoded_by'] === null, 403);
+
+        Movie::create($data);
+
+        return redirect()
+            ->route('admin.movies.index')
+            ->with('success', 'Movie created successfully.');
     }
-
-    $data['slug'] = $slug;
-
-    $data['encoded_by'] = $request->user()->employee?->number;
-
-    abort_if($data['encoded_by'] === null, 403);
-
-    Movie::create($data);
-
-    return redirect()
-        ->route('admin.movies.index')
-        ->with('success', 'Movie created successfully.');
-}
 
     /**
      * Display the specified resource.
      */
-public function show(Movie $movie)
-{
-    return Inertia::render('admin/movies/show', [
-        'movie' => $movie,
-    ]);
-}
+    public function show(Movie $movie)
+    {
+        return Inertia::render('admin/movies/show', [
+            'movie' => $movie,
+        ]);
+    }
 
     /**
      * Show the form for editing the specified resource.
@@ -86,30 +87,30 @@ public function show(Movie $movie)
     /**
      * Update the specified resource in storage.
      */
-public function update(StoreMovieRequest $request, Movie $movie)
-{
-    $movie->update($request->validated());
+    public function update(StoreMovieRequest $request, Movie $movie)
+    {
+        $movie->update($request->validated());
 
-    return redirect()
-        ->route('admin.movies.index')
-        ->with('success', 'Movie updated successfully.');
-}
+        return redirect()
+            ->route('admin.movies.index')
+            ->with('success', 'Movie updated successfully.');
+    }
 
     /**
      * Remove the specified resource from storage.
      */
-public function destroy(Movie $movie)
-{
-    if (Movie::whereKey($movie->id)->whereHas('screenings')->exists()) {
-        return back()->withErrors([
-            'movie' => 'Cannot delete a movie with existing screenings.',
-        ]);
+    public function destroy(Movie $movie)
+    {
+        if (Movie::whereKey($movie->id)->whereHas('screenings')->exists()) {
+            return back()->withErrors([
+                'movie' => 'Cannot delete a movie with existing screenings.',
+            ]);
+        }
+
+        $movie->delete();
+
+        return redirect()
+            ->route('admin.movies.index')
+            ->with('success', 'Movie deleted successfully.');
     }
-
-    $movie->delete();
-
-    return redirect()
-        ->route('admin.movies.index')
-        ->with('success', 'Movie deleted successfully.');
-}
 }

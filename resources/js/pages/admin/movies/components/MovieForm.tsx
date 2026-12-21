@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import { router } from '@inertiajs/react';
 
 export interface Movie {
     id: number;
@@ -50,17 +51,18 @@ export default function MovieForm({ movie }: Props) {
     }
 
     return (
-        <form onSubmit={submit} className="max-w-xl space-y-4">
+        <form onSubmit={submit} className="mx-auto max-w-4xl space-y-4 text-black bg-gray-200 rounded-lg shadow-md p-5">
 
             <label>Title</label>
-            <input value={form.data.title}
+            <input className="w-full border rounded-md p-2" value={form.data.title}
                 onChange={e => form.setData('title', e.target.value)} />
-
+            <br />
             <label>Description</label>
-            <textarea value={form.data.description}
+            <textarea className="w-full border rounded-md p-2" value={form.data.description}
                 onChange={e => form.setData('description', e.target.value)} />
-
+            <br />
             <label>Actors (comma-separated)</label>
+            <br />
             <input value={form.data.actors}
                 onChange={e => form.setData('actors', e.target.value)} />
 
@@ -107,7 +109,7 @@ export default function MovieForm({ movie }: Props) {
                 </p>
             ))}
 
-            <button type="submit" disabled={form.processing}>
+            <button type="submit" disabled={form.processing} className='text-center w-full bg-gray-800 text-white rounded-lg px-4 py-2'>
                 {form.processing
                     ? 'Saving...'
                     : movie ? 'Update Movie' : 'Create Movie'}
